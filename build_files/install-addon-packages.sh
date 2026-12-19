@@ -69,7 +69,9 @@ fi
 # don't want syslinux-extlinux
 rpm -q syslinux-extlinux && dnf5 remove -y syslinux-extlinux syslinux || true
 
-# Flatpaks
+# Bazzite dropped the in-image Flatpak list. Keep shipping our manifest
+# at the legacy path, appending to upstream entries where still present.
+mkdir -p /usr/share/ublue-os/bazzite/flatpak
 cat /ctx/flatpak_install >> /usr/share/ublue-os/bazzite/flatpak/install
 
 # Services
