@@ -29,8 +29,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=secret,id=dkms_key \
     --mount=type=secret,id=dkms_pin \
     --mount=type=secret,id=dkms_cert \
-    /ctx/${BUILD_SCRIPT} && \
-    ostree container commit
+    /ctx/${BUILD_SCRIPT}
 
 ### LINTING
 ## Verify final image and contents are correct.
