@@ -19,7 +19,7 @@ gpgkey=https://rpm.grafana.com/gpg.key
 sslverify=1
 EOF
 
-# Import GPG key before rpm-ostree touches the repo
+# Import GPG key before dnf5 touches the repo
 rpm --import https://rpm.grafana.com/gpg.key
 
 # 2. Pre-create alloy service account and home directory.
@@ -32,7 +32,7 @@ chown alloy:alloy /var/lib/alloy
 
 # 3. Install packages
 # alloy is from the Grafana repo
-rpm-ostree install alloy
+dnf5 install -y alloy
 
 # 4. Clean up repo (updates handled by image builds)
 rm /etc/yum.repos.d/grafana.repo

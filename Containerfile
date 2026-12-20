@@ -1,5 +1,5 @@
 # Global build args — must be before the first FROM to use in FROM lines
-ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite-nvidia-open:stable@sha256:54e3a62b99ff1f0e7907be755879438596d9b5c0f8633e00bcbf93692d2135e6
+ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite-nvidia-open:stable@sha256:6a1534d33b474d4aeff9a7d58e5cea06ecd9ad6ab2cc4094af5c73b6940ed9e5
 
 # Allow build scripts to be referenced without being copied into the final image
 FROM scratch AS ctx
@@ -29,8 +29,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=secret,id=dkms_key \
     --mount=type=secret,id=dkms_pin \
     --mount=type=secret,id=dkms_cert \
-    /ctx/${BUILD_SCRIPT} && \
-    ostree container commit
+    /ctx/${BUILD_SCRIPT}
 
 ### LINTING
 ## Verify final image and contents are correct.

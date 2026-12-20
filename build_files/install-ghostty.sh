@@ -9,7 +9,7 @@ curl -fsSL "https://copr.fedorainfracloud.org/coprs/scottames/ghostty/repo/fedor
     -o /etc/yum.repos.d/scottames-ghostty.repo
 
 # Install
-rpm-ostree install ghostty
+dnf5 install -y ghostty
 
 # Remove the repo — updates ship with new images
 rm /etc/yum.repos.d/scottames-ghostty.repo

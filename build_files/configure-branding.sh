@@ -65,12 +65,18 @@ jq \
 	' "$IMAGE_INFO" > "${IMAGE_INFO}.tmp" && mv "${IMAGE_INFO}.tmp" "$IMAGE_INFO"
 
 # ── MOTD ─────────────────────────────────────────────────────────────────────
-# Replace Bazzite's MOTD with Celastrina branding and update the renderer
-# to point at the new file.
-
-install -Dm644 /ctx/celastrina-motd.md /usr/share/ublue-os/motd/celastrina.md
-rm -f /usr/share/ublue-os/motd/bazzite.md
-sed -i 's|/usr/share/ublue-os/motd/bazzite\.md|/usr/share/ublue-os/motd/celastrina.md|g' /usr/libexec/ublue-motd
+# Newer Bazzite renders the default template with envsubst. Preserve
+# locale-specific templates and explicit MOTD_TEMPLATE_FILE overrides.
+if [[ -f /usr/share/ublue-os/motd/template.md ]]; then
+	# shellcheck disable=SC2016 # The login shell, not the build, supplies the values.
+	sed -E 's/%(IMAGE_NAME|IMAGE_BRANCH|GREENBOOT|TIP)%/${MOTD_\1}/g' \
+		/ctx/celastrina-motd.md > /usr/share/ublue-os/motd/template.md
+else
+	# Older images use percent placeholders and a hardcoded filename.
+	install -Dm644 /ctx/celastrina-motd.md /usr/share/ublue-os/motd/celastrina.md
+	rm -f /usr/share/ublue-os/motd/bazzite.md
+	sed -i 's|/usr/share/ublue-os/motd/bazzite\.md|/usr/share/ublue-os/motd/celastrina.md|g' /usr/libexec/ublue-motd
+fi
 
 # ── /usr/lib/os-release ─────────────────────────────────────────────────────
 # Patch the base image's os-release in place, preserving fields we don't touch

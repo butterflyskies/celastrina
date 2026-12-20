@@ -2,11 +2,42 @@
 
 set -ouex pipefail
 
+# This Terra build lacks Hyprland's ISA-qualified Xwayland capability.
+# Keep the SteamOS patches; drop this workaround when the base provides it.
+function ensure-hyprland-xwayland() {
+    local package=terra-xorg-x11-server-Xwayland
+    local capability='xorg-x11-server-Xwayland(x86-64)'
+    local fallback="$package-24.1.15-1.fc45.x86_64"
+    local inventory
+
+    rpm -q "$package-26.0.99.903-1.fc45.x86_64" >/dev/null || return 0
+    if rpm -q --whatprovides "$capability" >/dev/null; then
+        return 0
+    fi
+
+    inventory=$(mktemp -d /tmp/xwayland.XXXXXXXX)
+    rpm -qa --qf '%{NAME}.%{ARCH}\n' | LC_ALL=C sort > "$inventory/before"
+    dnf5 versionlock delete "$package"
+    dnf5 -y downgrade --from-repo=terra-extras "$fallback"
+    rpm -q "$fallback"
+    rpm -q --whatprovides "$capability"
+    dnf5 versionlock add "$package"
+
+    rpm -qa --qf '%{NAME}.%{ARCH}\n' | LC_ALL=C sort > "$inventory/after"
+    LC_ALL=C comm -23 "$inventory/before" "$inventory/after" > "$inventory/removed"
+    if [[ -s "$inventory/removed" ]]; then
+        echo "Unexpected removals during Xwayland downgrade:" >&2
+        cat "$inventory/removed" >&2
+        return 1
+    fi
+}
+
 function install-system() {
     ### Install packages
 
     /ctx/install-zfs.sh
     /ctx/install-ceph.sh
+    ensure-hyprland-xwayland
     /ctx/install-hyprland.sh
     /ctx/install-addon-packages.sh
     /ctx/install-clevis.sh

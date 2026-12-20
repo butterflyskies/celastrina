@@ -5,6 +5,13 @@ set -ouex pipefail
 ### Add some repos
 dnf5 -y copr enable lionheartp/Hyprland 
 
+# Hyprland may already have Terra's Xwayland. Asking for Fedora's package
+# by name would conflict with that provider.
+xwayland=()
+if ! rpm -q --whatprovides 'xorg-x11-server-Xwayland(x86-64)' >/dev/null; then
+  xwayland=(xorg-x11-server-Xwayland)
+fi
+
 dnf5 install -y \
   age \
   ansible ansible-lint \
@@ -25,7 +32,7 @@ dnf5 install -y \
   grim \
   helm \
   htop \
-  xorg-x11-server-Xwayland xwayland-satellite qt5-qtwayland qt6-qtwayland \
+  "${xwayland[@]}" xwayland-satellite qt5-qtwayland qt6-qtwayland \
   iproute-tc iptables-nft nftables \
   jq yq \
   kmscon \
@@ -62,7 +69,9 @@ fi
 # don't want syslinux-extlinux
 rpm -q syslinux-extlinux && dnf5 remove -y syslinux-extlinux syslinux || true
 
-# Flatpaks
+# Bazzite dropped the in-image Flatpak list. Keep shipping our manifest
+# at the legacy path, appending to upstream entries where still present.
+mkdir -p /usr/share/ublue-os/bazzite/flatpak
 cat /ctx/flatpak_install >> /usr/share/ublue-os/bazzite/flatpak/install
 
 # Services
