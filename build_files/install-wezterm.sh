@@ -9,7 +9,7 @@ curl -fsSL "https://copr.fedorainfracloud.org/coprs/wezfurlong/wezterm-nightly/r
     -o /etc/yum.repos.d/wezfurlong-wezterm-nightly.repo
 
 # Install
-rpm-ostree install wezterm
+dnf5 install -y wezterm
 
 # Remove the repo — updates ship with new images
 rm /etc/yum.repos.d/wezfurlong-wezterm-nightly.repo

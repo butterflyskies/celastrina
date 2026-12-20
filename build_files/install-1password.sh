@@ -41,8 +41,11 @@ EOF
 # Import signing key
 rpm --import https://downloads.1password.com/linux/keys/1password.asc
 
-# Now let's install the packages.
-rpm-ostree install 1password 1password-cli
+# The RPM creates this group for its setgid MCP helpers. Allocate a system
+# GID so both image builds capture it in 99-local-packages.conf.
+getent group onepassword-mcp >/dev/null || groupadd -r onepassword-mcp
+
+dnf5 install -y 1password 1password-cli
 
 # Clean up the yum repo (updates are baked into new images)
 rm /etc/yum.repos.d/1password.repo -f
